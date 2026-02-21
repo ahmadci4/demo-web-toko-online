@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="id" class="light scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elegance | Premium Fashion Store</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- AOS Animation CSS -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            400: '#E8C37B',
+                            500: '#D4AF37', // Gold dominan
+                            600: '#B5952F'
+                        },
+                        dark: '#121212',
+                        darker: '#0a0a0a'
+                    },
+                    fontFamily: {
+                        playfair: ['"Playfair Display"', 'serif'],
+                        poppins: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS -->
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        .dark ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #B5952F; }
+
+        /* Toast Animation */
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        .toast-enter { animation: slideInRight 0.3s forwards; }
+        .toast-exit { animation: fadeOut 0.3s forwards; }
+
+        /* Hide Number Input Arrows */
+        input[type="number"]::-webkit-inner-spin-button, 
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        
+        /* Category Image Hover Overlay */
+        .category-card:hover .category-overlay { background-color: rgba(0,0,0,0.3); }
+        .category-card:hover img { transform: scale(1.05); }
+
+        /* Testimonial Slider Transitions */
+        .slider-container { display: flex; transition: transform 0.5s ease-in-out; }
+    </style>
+</head>
+<body class="font-poppins bg-white text-gray-900 dark:bg-dark dark:text-gray-100 transition-colors duration-300">
+
+    <!-- 1. NAVBAR -->
+    <nav class="fixed w-full z-40 top-0 transition-all duration-300 bg-white/90 dark:bg-dark/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-800" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <span class="font-playfair text-3xl font-bold tracking-wider text-black dark:text-white">ELEGANCE<span class="text-gold-500">.</span></span>
+                </div>
+
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" class="text-gray-800 dark:text-gray-200 hover:text-gold-500 dark:hover:text-gold-500 font-medium transition">Home</a>
+                    <a href="#shop" class="text-gray-800 dark:text-gray-200 hover:text-gold-500 dark:hover:text-gold-500 font-medium transition">Shop</a>
+                    <a href="#categories" class="text-gray-800 dark:text-gray-200 hover:text-gold-500 dark:hover:text-gold-500 font-medium transition">Kategori</a>
+                    <a href="#promo" class="text-gray-800 dark:text-gray-200 hover:text-gold-500 dark:hover:text-gold-500 font-medium transition">Promo</a>
+                    <a href="#footer" class="text-gray-800 dark:text-gray-200 hover:text-gold-500 dark:hover:text-gold-500 font-medium transition">Kontak</a>
+                </div>
+
+                <!-- Icons (Wishlist, Cart, Login, DarkMode) -->
+                <div class="flex items-center space-x-5">
+                    <button onclick="toggleDarkMode()" class="text-xl text-gray-800 dark:text-gray-200 hover:text-gold-500 transition" title="Toggle Dark Mode">
+                        <i class="fas fa-moon dark:hidden"></i>
+                        <i class="fas fa-sun hidden dark:block"></i>
+                    </button>
+                    <button onclick="alert('Fitur Login segera hadir!')" class="text-xl text-gray-800 dark:text-gray-200 hover:text-gold-500 transition hidden sm:block" title="Login">
+                        <i class="far fa-user"></i>
+                    </button>
+                    <div class="relative cursor-pointer group" onclick="toggleCart()">
+                        <i class="fas fa-shopping-bag text-xl text-gray-800 dark:text-gray-200 group-hover:text-gold-500 transition"></i>
+                        <span id="cart-badge" class="absolute -top-2 -right-2 bg-gold-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </div>
+                    <!-- Mobile Menu Button -->
+                    <button class="md:hidden text-2xl text-gray-800 dark:text-gray-200" onclick="toggleMobileMenu()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-dark border-t border-gray-200 dark:border-gray-800 absolute w-full left-0 shadow-lg">
+            <div class="px-4 pt-2 pb-4 space-y-1">
+                <a href="#" class="block px-3 py-2 text-base font-medium text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Home</a>
+                <a href="#shop" class="block px-3 py-2 text-base font-medium text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Shop</a>
+                <a href="#categories" class="block px-3 py-2 text-base font-medium text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Kategori</a>
+                <a href="#promo" class="block px-3 py-2 text-base font-medium text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Promo</a>
+                <button onclick="alert('Fitur Login segera hadir!')" class="block w-full text-left px-3 py-2 text-base font-medium text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">Login / Daftar</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed top-24 right-5 z-50 flex flex-col gap-3"></div>
+
+    <!-- CART SIDEBAR -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden transition-opacity" onclick="if(event.target === this) toggleCart()">
+        <div id="cart-sidebar" class="absolute right-0 top-0 h-full w-full sm:w-96 bg-white dark:bg-dark shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+            <div class="p-5 flex justify-between items-center border-b border-gray-200 dark:border-gray-800">
+                <h2 class="text-xl font-playfair font-bold">Keranjang Belanja</h2>
+                <button onclick="toggleCart()" class="text-gray-500 hover:text-red-500 text-2xl"><i class="fas fa-times"></i></button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-4">
+                <!-- Cart Items Inserted via JS -->
+            </div>
+            
+            <div class="p-5 border-t border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900">
+                <div class="flex justify-between mb-4">
+                    <span class="font-semibold">Total:</span>
+                    <span id="cart-total" class="font-bold text-lg text-gold-500">Rp 0</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-black dark:bg-white text-white dark:text-black py-3 rounded hover:bg-gold-500 dark:hover:bg-gold-500 dark:hover:text-white transition font-semibold uppercase tracking-widest">
+                    Checkout Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRODUCT DETAIL MODAL -->
+    <div id="product-modal" class="fixed inset-0 bg-black bg-opacity-70 z-50 hidden flex items-center justify-center p-4" onclick="if(event.target === this) closeModal()">
+        <div class="bg-white dark:bg-dark rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto flex flex-col md:flex-row relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-black dark:hover:text-white text-2xl z-10"><i class="fas fa-times"></i></button>
+            
+            <div class="md:w-1/2">
+                <img id="modal-img" src="" alt="Product Image" class="w-full h-full object-cover min-h-[300px]">
+            </div>
+            <div class="md:w-1/2 p-8 flex flex-col justify-center">
+                <span id="modal-category" class="text-sm text-gold-500 uppercase tracking-widest mb-2">Category</span>
+                <h2 id="modal-title" class="text-3xl font-playfair font-bold mb-4">Product Name</h2>
+                <div class="flex items-center space-x-2 mb-4">
+                    <div class="text-gold-500 text-sm" id="modal-rating"></div>
+                    <span class="text-sm text-gray-500 dark:text-gray-400">(128 Ulasan)</span>
+                </div>
+                <div class="flex items-baseline space-x-3 mb-6">
+                    <span id="modal-price" class="text-2xl font-bold">Rp 0</span>
+                    <span id="modal-old-price" class="text-lg text-gray-500 line-through hidden"></span>
+                </div>
+                <p class="text-gray-600 dark:text-gray-300 mb-6 text-sm leading-relaxed">Pakaian dengan desain elegan dan material premium berkualitas tinggi, sangat cocok untuk menemani hari-hari Anda dengan gaya dan kenyamanan maksimal.</p>
+                
+                <!-- Options -->
+                <div class="mb-6">
+                    <h4 class="font-semibold mb-2">Ukuran</h4>
+                    <div class="flex space-x-3" id="modal-sizes">
+                        <button class="w-10 h-10 border border-gray-300 dark:border-gray-600 rounded flex items-center justify-center hover:border-black dark:hover:border-white focus:bg-black focus:text-white dark:focus:bg-white dark:focus:text-black transition">S</button>
+                        <button class="w-10 h-10 border border-gray-300 dark:border-gray-600 rounded flex items-center justify-center hover:border-black dark:hover:border-white focus:bg-black focus:text-white dark:focus:bg-white dark:focus:text-black transition">M</button>
+                        <button class="w-10 h-10 border border-black dark:border-white bg-black text-white dark:bg-white dark:text-black rounded flex items-center justify-center transition">L</button>
+                        <button class="w-10 h-10 border border-gray-300 dark:border-gray-600 rounded flex items-center justify-center hover:border-black dark:hover:border-white focus:bg-black focus:text-white dark:focus:bg-white dark:focus:text-black transition">XL</button>
+                    </div>
+                </div>
+
+                <button id="modal-add-btn" class="w-full bg-black dark:bg-white text-white dark:text-black py-4 rounded hover:bg-gold-500 dark:hover:bg-gold-500 dark:hover:text-white transition font-bold uppercase tracking-widest flex items-center justify-center gap-2">
+                    <i class="fas fa-shopping-cart"></i> Tambah ke Keranjang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. HERO SECTION -->
+    <section class="relative h-screen flex items-center justify-center overflow-hidden">
+        <!-- Background Image -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" alt="Fashion Banner" class="w-full h-full object-cover object-center scale-105 transform origin-center animate-[pulse_20s_infinite_alternate]">
+            <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+        </div>
+        
+        <!-- Content -->
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto" data-aos="fade-up" data-aos-duration="1000">
+            <span class="block text-gold-500 uppercase tracking-[0.3em] text-sm md:text-base mb-4 font-semibold">Koleksi Eksklusif</span>
+            <h1 class="text-5xl md:text-7xl font-playfair font-bold text-white mb-6 leading-tight">New Collection <br><span class="text-gold-500 italic">2026</span></h1>
+            <p class="text-gray-200 text-lg md:text-xl mb-10 max-w-2xl mx-auto font-light">Temukan perpaduan sempurna antara gaya klasik dan tren modern dalam balutan material premium. Tampil percaya diri di setiap momen.</p>
+            <a href="#shop" class="inline-block bg-white text-black px-10 py-4 font-bold uppercase tracking-widest hover:bg-gold-500 hover:text-white transition duration-300">Belanja Sekarang</a>
+        </div>
+    </section>
+
+    <!-- 8. PROMO SECTION (Banner + Countdown) -->
+    <section id="promo" class="py-12 bg-gray-50 dark:bg-darker border-y border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center justify-between bg-black dark:bg-gray-800 p-8 md:p-12 rounded-lg shadow-2xl relative overflow-hidden" data-aos="fade-up">
+                <!-- Decor -->
+                <div class="absolute -right-20 -top-20 w-64 h-64 border-[30px] border-gold-500/20 rounded-full"></div>
+                
+                <div class="md:w-1/2 z-10 text-center md:text-left mb-8 md:mb-0 text-white">
+                    <h2 class="text-3xl md:text-4xl font-playfair font-bold mb-4">Mid-Season <span class="text-gold-500">Sale!</span></h2>
+                    <p class="text-gray-300 text-lg">Diskon hingga 50% untuk koleksi pilihan. Waktu terbatas, jangan sampai kehabisan!</p>
+                </div>
+                
+                <div class="md:w-1/2 z-10 flex justify-center md:justify-end">
+                    <div class="flex space-x-4 text-center">
+                        <div class="bg-white/10 backdrop-blur border border-white/20 p-4 rounded text-white min-w-[80px]">
+                            <span id="days" class="block text-3xl font-bold text-gold-500">00</span>
+                            <span class="text-xs uppercase tracking-wider">Hari</span>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur border border-white/20 p-4 rounded text-white min-w-[80px]">
+                            <span id="hours" class="block text-3xl font-bold text-gold-500">00</span>
+                            <span class="text-xs uppercase tracking-wider">Jam</span>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur border border-white/20 p-4 rounded text-white min-w-[80px]">
+                            <span id="mins" class="block text-3xl font-bold text-gold-500">00</span>
+                            <span class="text-xs uppercase tracking-wider">Menit</span>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur border border-white/20 p-4 rounded text-white min-w-[80px]">
+                            <span id="secs" class="block text-3xl font-bold text-gold-500">00</span>
+                            <span class="text-xs uppercase tracking-wider">Detik</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. KATEGORI PRODUK -->
+    <section id="categories" class="py-20 bg-white dark:bg-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16" data-aos="fade-up">
+                <h2 class="text-4xl font-playfair font-bold mb-4">Kategori Pilihan</h2>
+                <div class="w-24 h-1 bg-gold-500 mx-auto"></div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <!-- Item 1 -->
+                <div class="relative overflow-hidden rounded-lg h-64 category-card cursor-pointer group" onclick="filterCategory('Pria')" data-aos="fade-up" data-aos-delay="100">
+                    <img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?w=500&q=80" alt="Pria" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition duration-300 category-overlay flex items-center justify-center">
+                        <h3 class="text-white text-xl font-semibold tracking-wider drop-shadow-lg">Pria</h3>
+                    </div>
+                </div>
+                <!-- Item 2 -->
+                <div class="relative overflow-hidden rounded-lg h-64 category-card cursor-pointer group" onclick="filterCategory('Wanita')" data-aos="fade-up" data-aos-delay="200">
+                    <img src="https://images.unsplash.com/photo-1539008835657-9e8e9680c956?w=500&q=80" alt="Wanita" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition duration-300 category-overlay flex items-center justify-center">
+                        <h3 class="text-white text-xl font-semibold tracking-wider drop-shadow-lg">Wanita</h3>
+                    </div>
+                </div>
+                <!-- Item 3 -->
+                <div class="relative overflow-hidden rounded-lg h-64 category-card cursor-pointer group" onclick="filterCategory('Anak-anak')" data-aos="fade-up" data-aos-delay="300">
+                    <img src="https://images.unsplash.com/photo-1519238263530-99abad67b86e?w=500&q=80" alt="Anak-anak" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition duration-300 category-overlay flex items-center justify-center">
+                        <h3 class="text-white text-xl font-semibold tracking-wider drop-shadow-lg">Anak-anak</h3>
+                    </div>
+                </div>
+                <!-- Item 4 -->
+                <div class="relative overflow-hidden rounded-lg h-64 category-card cursor-pointer group" onclick="filterCategory('Aksesoris')" data-aos="fade-up" data-aos-delay="400">
+                    <img src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?w=500&q=80" alt="Aksesoris" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition duration-300 category-overlay flex items-center justify-center">
+                        <h3 class="text-white text-xl font-semibold tracking-wider text-center drop-shadow-lg">Aksesoris</h3>
+                    </div>
+                </div>
+                <!-- Item 5 -->
+                <div class="relative overflow-hidden rounded-lg h-64 category-card cursor-pointer group" onclick="filterCategory('Sepatu')" data-aos="fade-up" data-aos-delay="500">
+                    <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500&q=80" alt="Sepatu" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition duration-300 category-overlay flex items-center justify-center">
+                        <h3 class="text-white text-xl font-semibold tracking-wider drop-shadow-lg">Sepatu</h3>
+                    </div>
+                </div>
+                <!-- Item 6 -->
+                <div class="relative overflow-hidden rounded-lg h-64 category-card cursor-pointer group" onclick="filterCategory('Promo')" data-aos="fade-up" data-aos-delay="600">
+                    <img src="https://images.unsplash.com/photo-1607083206968-13611e3d76db?w=500&q=80" alt="Promo" class="w-full h-full object-cover transition duration-500">
+                    <div class="absolute inset-0 bg-gold-500/60 group-hover:bg-gold-500/40 transition duration-300 category-overlay flex flex-col items-center justify-center">
+                        <i class="fas fa-tags text-white text-3xl mb-2 drop-shadow"></i>
+                        <h3 class="text-white text-xl font-bold tracking-wider drop-shadow-lg">Promo</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4 & 5. PRODUK SECTION (Filter & Sorting) -->
+    <section id="shop" class="py-20 bg-gray-50 dark:bg-darker">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-10" data-aos="fade-up">
+                <div>
+                    <h2 class="text-4xl font-playfair font-bold mb-2">Koleksi Terbaru</h2>
+                    <p class="text-gray-500 dark:text-gray-400">Temukan gaya terbaikmu hari ini.</p>
+                </div>
+                
+                <!-- Filters & Sorting Controls -->
+                <div class="mt-6 md:mt-0 flex flex-wrap gap-4">
+                    <select id="category-filter" onchange="applyFilters()" class="bg-white dark:bg-dark border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 py-2 px-4 rounded focus:outline-none focus:border-gold-500">
+                        <option value="All">Semua Kategori</option>
+                        <option value="Pria">Pria</option>
+                        <option value="Wanita">Wanita</option>
+                        <option value="Anak-anak">Anak-anak</option>
+                        <option value="Aksesoris">Aksesoris</option>
+                        <option value="Sepatu">Sepatu</option>
+                    </select>
+                    
+                    <select id="sort-filter" onchange="applyFilters()" class="bg-white dark:bg-dark border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 py-2 px-4 rounded focus:outline-none focus:border-gold-500">
+                        <option value="terbaru">Terbaru</option>
+                        <option value="termurah">Termurah</option>
+                        <option value="termahal">Termahal</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Product Grid (4 Columns on Desktop) -->
+            <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Products injected via JS -->
+            </div>
+            
+            <div class="text-center mt-12">
+                <button class="border border-black dark:border-white text-black dark:text-white px-8 py-3 hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black transition uppercase tracking-widest font-semibold text-sm">Muat Lebih Banyak</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. TESTIMONI PELANGGAN -->
+    <section class="py-20 bg-white dark:bg-dark overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center" data-aos="fade-up">
+            <h2 class="text-4xl font-playfair font-bold mb-12">Apa Kata Mereka?</h2>
+            
+            <div class="relative w-full overflow-hidden">
+                <div id="testimonial-slider" class="slider-container">
+                    <!-- Testi 1 -->
+                    <div class="min-w-full px-4 md:px-16 flex flex-col items-center">
+                        <div class="text-gold-500 text-2xl mb-6"><i class="fas fa-quote-left"></i></div>
+                        <p class="text-xl md:text-2xl font-playfair italic mb-8 leading-relaxed">"Kualitas bahan sangat luar biasa. Seperti memakai pakaian dari desainer papan atas, namun dengan harga yang jauh lebih masuk akal. Pengirimannya juga sangat cepat!"</p>
+                        <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80" alt="User 1" class="w-16 h-16 rounded-full object-cover mb-4 border-2 border-gold-500">
+                        <h4 class="font-bold">Sarah Wijayanto</h4>
+                        <span class="text-sm text-gray-500">Fashion Enthusiast</span>
+                    </div>
+                    <!-- Testi 2 -->
+                    <div class="min-w-full px-4 md:px-16 flex flex-col items-center">
+                        <div class="text-gold-500 text-2xl mb-6"><i class="fas fa-quote-left"></i></div>
+                        <p class="text-xl md:text-2xl font-playfair italic mb-8 leading-relaxed">"Saya membeli jas untuk acara penting, dan potongannya sangat sempurna. Fitting-nya seperti dibuat custom. Sangat direkomendasikan untuk pria modern."</p>
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&q=80" alt="User 2" class="w-16 h-16 rounded-full object-cover mb-4 border-2 border-gold-500">
+                        <h4 class="font-bold">Reza Rahadian</h4>
+                        <span class="text-sm text-gray-500">Pekerja Kreatif</span>
+                    </div>
+                    <!-- Testi 3 -->
+                    <div class="min-w-full px-4 md:px-16 flex flex-col items-center">
+                        <div class="text-gold-500 text-2xl mb-6"><i class="fas fa-quote-left"></i></div>
+                        <p class="text-xl md:text-2xl font-playfair italic mb-8 leading-relaxed">"Tas aksesoris dari Elegance membuat penampilan kasual saya menjadi lebih berkelas. Pelayanannya ramah dan packaging-nya sangat premium!"</p>
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&q=80" alt="User 3" class="w-16 h-16 rounded-full object-cover mb-4 border-2 border-gold-500">
+                        <h4 class="font-bold">Nadin Amizah</h4>
+                        <span class="text-sm text-gray-500">Mahasiswi</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Slider Dots -->
+            <div class="flex justify-center space-x-3 mt-8" id="slider-dots">
+                <button class="w-3 h-3 rounded-full bg-gold-500 transition" onclick="goToSlide(0)"></button>
+                <button class="w-3 h-3 rounded-full bg-gray-300 dark:bg-gray-700 transition" onclick="goToSlide(1)"></button>
+                <button class="w-3 h-3 rounded-full bg-gray-300 dark:bg-gray-700 transition" onclick="goToSlide(2)"></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. FOOTER -->
+    <footer id="footer" class="bg-darker text-white pt-20 pb-10 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+                <!-- Info Brand -->
+                <div>
+                    <h3 class="font-playfair text-2xl font-bold tracking-wider mb-6">ELEGANCE<span class="text-gold-500">.</span></h3>
+                    <p class="text-gray-400 mb-6 text-sm leading-relaxed">Destinasi fashion premium yang menghadirkan gaya eksklusif, material berkualitas, dan desain modern untuk individu yang percaya diri.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-gold-500 transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-gold-500 transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-gold-500 transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:bg-gold-500 transition"><i class="fab fa-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <!-- Links -->
+                <div>
+                    <h4 class="font-bold text-lg mb-6 uppercase tracking-wider">Tautan Cepat</h4>
+                    <ul class="space-y-3 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-gold-500 transition">Tentang Kami</a></li>
+                        <li><a href="#shop" class="hover:text-gold-500 transition">Koleksi Terbaru</a></li>
+                        <li><a href="#promo" class="hover:text-gold-500 transition">Diskon & Promo</a></li>
+                        <li><a href="#" class="hover:text-gold-500 transition">Karir</a></li>
+                        <li><a href="#" class="hover:text-gold-500 transition">Blog Fashion</a></li>
+                    </ul>
+                </div>
+
+                <!-- Customer Service -->
+                <div>
+                    <h4 class="font-bold text-lg mb-6 uppercase tracking-wider">Layanan Pelanggan</h4>
+                    <ul class="space-y-3 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-gold-500 transition">Cara Pemesanan</a></li>
+                        <li><a href="#" class="hover:text-gold-500 transition">Pengiriman & Lacak</a></li>
+                        <li><a href="#" class="hover:text-gold-500 transition">Pengembalian Dana</a></li>
+                        <li><a href="#" class="hover:text-gold-500 transition">Syarat & Ketentuan</a></li>
+                        <li><a href="#" class="hover:text-gold-500 transition">Kebijakan Privasi</a></li>
+                    </ul>
+                </div>
+
+                <!-- Newsletter -->
+                <div>
+                    <h4 class="font-bold text-lg mb-6 uppercase tracking-wider">Newsletter</h4>
+                    <p class="text-gray-400 text-sm mb-4">Dapatkan update koleksi terbaru dan promo eksklusif via email.</p>
+                    <form class="flex" onsubmit="event.preventDefault(); alert('Terima kasih telah berlangganan!');">
+                        <input type="email" placeholder="Email Anda" required class="bg-gray-800 text-white w-full px-4 py-2 focus:outline-none focus:border-gold-500 border border-gray-700">
+                        <button type="submit" class="bg-gold-500 text-black px-4 py-2 font-bold hover:bg-white transition"><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                    
+                    <div class="mt-8">
+                        <h5 class="text-sm font-semibold mb-2 text-gray-300">Hubungi Kami:</h5>
+                        <p class="text-gray-400 text-sm"><i class="fas fa-map-marker-alt text-gold-500 mr-2"></i> Jl. Sudirman No. 123, Jakarta</p>
+                        <p class="text-gray-400 text-sm mt-2"><i class="fas fa-envelope text-gold-500 mr-2"></i> hello@elegance.com</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
+                <p>&copy; 2026 Elegance Premium Fashion. Hak Cipta Dilindungi.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <i class="fab fa-cc-visa text-2xl"></i>
+                    <i class="fab fa-cc-mastercard text-2xl"></i>
+                    <i class="fab fa-cc-paypal text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AOS JS -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <!-- CUSTOM JAVASCRIPT -->
+    <script>
+        // --- INISIALISASI ---
+        AOS.init({ once: true, offset: 100 });
+
+        // Format Uang Rupiah
+        const formatRupiah = (angka) => {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+        };
+
+        // --- DATA PRODUK DUMMY (12 Item) ---
+        const productsData = [
+            { id: 1, name: "Midnight Black Suit", category: "Pria", price: 2500000, oldPrice: null, rating: 5, image: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=500&q=80", isNew: true, isPromo: false },
+            { id: 2, name: "Silk Emerald Dress", category: "Wanita", price: 1850000, oldPrice: 2200000, rating: 4.8, image: "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500&q=80", isNew: false, isPromo: true },
+            { id: 3, name: "Classic White Sneakers", category: "Sepatu", price: 899000, oldPrice: null, rating: 4.5, image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=500&q=80", isNew: true, isPromo: false },
+            { id: 4, name: "Leather Crossbody Bag", category: "Aksesoris", price: 1200000, oldPrice: null, rating: 4.9, image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500&q=80", isNew: false, isPromo: false },
+            { id: 5, name: "Kids Denim Jacket", category: "Anak-anak", price: 450000, oldPrice: 600000, rating: 4.7, image: "https://images.unsplash.com/photo-1519273325983-dbed4942bc02?w=500&q=80", isNew: false, isPromo: true },
+            { id: 6, name: "Oversized Cotton Blazer", category: "Wanita", price: 1350000, oldPrice: null, rating: 4.6, image: "https://images.unsplash.com/photo-1550639524-a6f58345a2ca?w=500&q=80", isNew: true, isPromo: false },
+            { id: 7, name: "Oxford Gentleman Shoes", category: "Sepatu", price: 1750000, oldPrice: null, rating: 4.8, image: "https://images.unsplash.com/photo-1614252235316-84c483d7a8e7?w=500&q=80", isNew: false, isPromo: false },
+            { id: 8, name: "Minimalist Gold Watch", category: "Aksesoris", price: 3200000, oldPrice: 4000000, rating: 5, image: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=500&q=80", isNew: false, isPromo: true },
+            { id: 9, name: "Casual Knit Sweater", category: "Pria", price: 650000, oldPrice: null, rating: 4.4, image: "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=500&q=80", isNew: true, isPromo: false },
+            { id: 10, name: "Summer Floral Skirt", category: "Wanita", price: 550000, oldPrice: null, rating: 4.5, image: "https://images.unsplash.com/photo-1582142407894-ec85a1260a46?w=500&q=80", isNew: false, isPromo: false },
+            { id: 11, name: "Kids formal set", category: "Anak-anak", price: 750000, oldPrice: 900000, rating: 4.9, image: "https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?w=500&q=80", isNew: false, isPromo: true },
+            { id: 12, name: "Vintage Aviator Glasses", category: "Aksesoris", price: 499000, oldPrice: null, rating: 4.6, image: "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=500&q=80", isNew: true, isPromo: false }
+        ];
+
+        // --- RENDER PRODUK ---
+        const productGrid = document.getElementById('product-grid');
+        let currentProducts = [...productsData];
+
+        function renderProducts(products) {
+            productGrid.innerHTML = '';
+            
+            if(products.length === 0) {
+                productGrid.innerHTML = `<p class="col-span-full text-center py-10 text-gray-500">Produk tidak ditemukan.</p>`;
+                return;
+            }
+
+            products.forEach((product, index) => {
+                // Generate Stars
+                let stars = '';
+                for(let i=1; i<=5; i++) {
+                    stars += i <= Math.round(product.rating) ? '<i class="fas fa-star text-gold-500"></i>' : '<i class="far fa-star text-gray-300 dark:text-gray-600"></i>';
+                }
+
+                // Badges
+                let badges = '';
+                if(product.isNew) badges += `<span class="absolute top-4 left-4 bg-black text-white text-xs font-bold px-3 py-1 uppercase tracking-wider z-10">New</span>`;
+                if(product.isPromo) badges += `<span class="absolute top-4 right-4 bg-gold-500 text-white text-xs font-bold px-3 py-1 uppercase tracking-wider z-10">Sale</span>`;
+
+                // HTML Card
+                const cardHTML = `
+                    <div class="bg-white dark:bg-dark group rounded-none overflow-hidden hover:shadow-2xl transition duration-300 border border-transparent hover:border-gray-200 dark:hover:border-gray-700 relative" data-aos="fade-up" data-aos-delay="${(index % 4) * 100}">
+                        ${badges}
+                        <div class="relative overflow-hidden h-80 bg-gray-100 dark:bg-gray-800 cursor-pointer" onclick="openModal(${product.id})">
+                            <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover transform group-hover:scale-105 transition duration-500">
+                            <!-- Overlay Actions -->
+                            <div class="absolute inset-x-0 bottom-0 p-4 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition duration-300 flex justify-center gap-2 bg-gradient-to-t from-black/60 to-transparent">
+                                <button onclick="event.stopPropagation(); addToCart(${product.id})" class="bg-white text-black p-3 rounded-full hover:bg-gold-500 hover:text-white transition shadow-lg" title="Add to Cart">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); toggleWishlist(this)" class="bg-white text-black p-3 rounded-full hover:bg-red-500 hover:text-white transition shadow-lg" title="Wishlist">
+                                    <i class="far fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <p class="text-xs text-gray-500 uppercase tracking-widest mb-1">${product.category}</p>
+                            <h3 class="font-bold text-lg mb-2 text-gray-900 dark:text-white truncate cursor-pointer hover:text-gold-500 transition" onclick="openModal(${product.id})">${product.name}</h3>
+                            <div class="flex items-center space-x-1 mb-3 text-xs">
+                                ${stars} <span class="text-gray-500 ml-1">(${product.rating})</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <span class="font-bold text-lg text-gray-900 dark:text-white">${formatRupiah(product.price)}</span>
+                                ${product.oldPrice ? `<span class="text-sm text-gray-500 line-through">${formatRupiah(product.oldPrice)}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                productGrid.insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+
+        // --- FILTER & SORTING ---
+        function applyFilters() {
+            const category = document.getElementById('category-filter').value;
+            const sort = document.getElementById('sort-filter').value;
+            
+            let filtered = category === 'All' ? [...productsData] : productsData.filter(p => p.category === category);
+            
+            // Allow promo category filter from the image cards
+            if(category === 'Promo') filtered = productsData.filter(p => p.isPromo);
+
+            if(sort === 'termurah') filtered.sort((a,b) => a.price - b.price);
+            else if(sort === 'termahal') filtered.sort((a,b) => b.price - a.price);
+            else if(sort === 'terbaru') filtered.sort((a,b) => b.id - a.id); // Simple mock for newest
+
+            currentProducts = filtered;
+            renderProducts(currentProducts);
+        }
+
+        function filterCategory(cat) {
+            document.getElementById('category-filter').value = cat;
+            document.getElementById('shop').scrollIntoView({behavior: 'smooth'});
+            applyFilters();
+        }
+
+        // --- SISTEM CART (LOCAL STORAGE) ---
+        let cart = JSON.parse(localStorage.getItem('elegance_cart')) || [];
+
+        function saveCart() {
+            localStorage.setItem('elegance_cart', JSON.stringify(cart));
+            updateCartBadge();
+            renderCart();
+        }
+
+        function updateCartBadge() {
+            const badge = document.getElementById('cart-badge');
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            badge.innerText = totalItems;
+            if(totalItems > 0) {
+                badge.classList.add('animate-bounce');
+                setTimeout(() => badge.classList.remove('animate-bounce'), 1000);
+            }
+        }
+
+        function addToCart(productId, qty = 1) {
+            const product = productsData.find(p => p.id === productId);
+            if(!product) return;
+
+            const existingItem = cart.find(item => item.id === productId);
+            if(existingItem) {
+                existingItem.quantity += qty;
+            } else {
+                cart.push({ ...product, quantity: qty });
+            }
+            
+            saveCart();
+            showToast(`<b>${product.name}</b> ditambahkan ke keranjang!`);
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            saveCart();
+        }
+
+        function changeQuantity(id, delta) {
+            const item = cart.find(item => item.id === id);
+            if(item) {
+                item.quantity += delta;
+                if(item.quantity <= 0) removeFromCart(id);
+                else saveCart();
+            }
+        }
+
+        function renderCart() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const cartTotal = document.getElementById('cart-total');
+            cartItemsContainer.innerHTML = '';
+            
+            if(cart.length === 0) {
+                cartItemsContainer.innerHTML = `<div class="text-center text-gray-500 mt-10"><i class="fas fa-shopping-bag text-4xl mb-3"></i><p>Keranjang masih kosong.</p></div>`;
+                cartTotal.innerText = 'Rp 0';
+                return;
+            }
+
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.quantity;
+                const html = `
+                    <div class="flex gap-4 bg-gray-50 dark:bg-gray-800 p-3 rounded">
+                        <img src="${item.image}" alt="${item.name}" class="w-20 h-24 object-cover rounded">
+                        <div class="flex-1 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-semibold text-sm truncate">${item.name}</h4>
+                                <p class="text-gold-500 text-sm font-bold">${formatRupiah(item.price)}</p>
+                            </div>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center border border-gray-300 dark:border-gray-600 rounded">
+                                    <button onclick="changeQuantity(${item.id}, -1)" class="px-2 py-1 hover:bg-gray-200 dark:hover:bg-gray-700 transition">-</button>
+                                    <span class="px-2 text-sm">${item.quantity}</span>
+                                    <button onclick="changeQuantity(${item.id}, 1)" class="px-2 py-1 hover:bg-gray-200 dark:hover:bg-gray-700 transition">+</button>
+                                </div>
+                                <button onclick="removeFromCart(${item.id})" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                cartItemsContainer.insertAdjacentHTML('beforeend', html);
+            });
+            cartTotal.innerText = formatRupiah(total);
+        }
+
+        function toggleCart() {
+            const overlay = document.getElementById('cart-overlay');
+            const sidebar = document.getElementById('cart-sidebar');
+            
+            if(overlay.classList.contains('hidden')) {
+                overlay.classList.remove('hidden');
+                // Small delay to allow display:block to apply before transform transition
+                setTimeout(() => sidebar.classList.remove('translate-x-full'), 10);
+            } else {
+                sidebar.classList.add('translate-x-full');
+                setTimeout(() => overlay.classList.add('hidden'), 300); // match duration
+            }
+        }
+
+        function checkout() {
+            if(cart.length === 0) {
+                alert("Keranjang Anda kosong!");
+                return;
+            }
+            alert("Memproses ke halaman pembayaran...");
+            cart = [];
+            saveCart();
+            toggleCart();
+        }
+
+        // --- PRODUCT MODAL ---
+        const modal = document.getElementById('product-modal');
+        let currentModalProductId = null;
+
+        function openModal(id) {
+            const product = productsData.find(p => p.id === id);
+            if(!product) return;
+            currentModalProductId = id;
+
+            document.getElementById('modal-img').src = product.image;
+            document.getElementById('modal-category').innerText = product.category;
+            document.getElementById('modal-title').innerText = product.name;
+            document.getElementById('modal-price').innerText = formatRupiah(product.price);
+            
+            const oldPriceEl = document.getElementById('modal-old-price');
+            if(product.oldPrice) {
+                oldPriceEl.innerText = formatRupiah(product.oldPrice);
+                oldPriceEl.classList.remove('hidden');
+            } else {
+                oldPriceEl.classList.add('hidden');
+            }
+
+            // Generate Stars
+            let stars = '';
+            for(let i=1; i<=5; i++) {
+                stars += i <= Math.round(product.rating) ? '<i class="fas fa-star"></i>' : '<i class="far fa-star"></i>';
+            }
+            document.getElementById('modal-rating').innerHTML = stars;
+
+            // Setup Add Button Action
+            document.getElementById('modal-add-btn').onclick = () => {
+                addToCart(product.id);
+                closeModal();
+            };
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent background scroll
+        }
+
+        function closeModal() {
+            modal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // --- TOAST NOTIFICATIONS ---
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-black text-white px-6 py-4 rounded shadow-2xl flex items-center gap-3 toast-enter border-l-4 border-gold-500';
+            toast.innerHTML = `
+                <i class="fas fa-check-circle text-gold-500 text-xl"></i>
+                <div class="text-sm">${message}</div>
+            `;
+            
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.replace('toast-enter', 'toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- DARK MODE TOGGLE ---
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            if(html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                html.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+        
+        // Cek LocalStorage Tema
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        // --- WISHLIST TOGGLE ---
+        function toggleWishlist(btn) {
+            const icon = btn.querySelector('i');
+            if(icon.classList.contains('far')) {
+                icon.classList.replace('far', 'fas');
+                icon.classList.add('text-red-500');
+                showToast("Ditambahkan ke Wishlist!");
+            } else {
+                icon.classList.replace('fas', 'far');
+                icon.classList.remove('text-red-500');
+            }
+        }
+
+        // --- NAVBAR STICKY & MOBILE MENU ---
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if(window.scrollY > 50) {
+                nav.classList.add('shadow-md', 'py-0');
+            } else {
+                nav.classList.remove('shadow-md', 'py-0');
+            }
+        });
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- COUNTDOWN TIMER ---
+        function initCountdown() {
+            // Set end date 3 days from now
+            const countDownDate = new Date().getTime() + (3 * 24 * 60 * 60 * 1000);
+
+            const x = setInterval(function() {
+                const now = new Date().getTime();
+                const distance = countDownDate - now;
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById("days").innerText = days.toString().padStart(2, '0');
+                document.getElementById("hours").innerText = hours.toString().padStart(2, '0');
+                document.getElementById("mins").innerText = minutes.toString().padStart(2, '0');
+                document.getElementById("secs").innerText = seconds.toString().padStart(2, '0');
+
+                if (distance < 0) {
+                    clearInterval(x);
+                    document.getElementById("promo").innerHTML = "<div class='text-center py-10'><h2 class='text-3xl font-bold'>Promo Berakhir</h2></div>";
+                }
+            }, 1000);
+        }
+
+        // --- TESTIMONIAL SLIDER ---
+        let slideIndex = 0;
+        function goToSlide(index) {
+            const slider = document.getElementById('testimonial-slider');
+            const dots = document.getElementById('slider-dots').children;
+            
+            slideIndex = index;
+            slider.style.transform = `translateX(-${index * 100}%)`;
+            
+            // Update dots
+            Array.from(dots).forEach((dot, i) => {
+                if(i === index) {
+                    dot.classList.replace('bg-gray-300', 'bg-gold-500');
+                    dot.classList.replace('dark:bg-gray-700', 'bg-gold-500');
+                } else {
+                    dot.classList.replace('bg-gold-500', 'bg-gray-300');
+                    if(document.documentElement.classList.contains('dark')) {
+                         dot.classList.replace('bg-gray-300', 'bg-gray-700');
+                    }
+                }
+            });
+        }
+        // Auto Slide
+        setInterval(() => {
+            slideIndex = (slideIndex + 1) % 3;
+            goToSlide(slideIndex);
+        }, 5000);
+
+        // --- JALANKAN SAAT LOAD ---
+        window.onload = () => {
+            renderProducts(productsData);
+            updateCartBadge();
+            renderCart();
+            initCountdown();
+        };
+
+    </script>
+</body>
+</html>
